@@ -1,0 +1,723 @@
+---
+// Key Visual — Three.js video background (GPU-rendered)
+---
+
+<section id="kv">
+  <!-- Three.js canvas container -->
+  <canvas id="kv-canvas" aria-hidden="true"></canvas>
+
+  <!-- Hidden video element for Three.js texture source -->
+  <video
+    id="kv-video-src"
+    src="/kv-02.mp4"
+    autoplay
+    loop
+    muted
+    playsinline
+    style="display: none;"
+  ></video>
+
+  <!-- Lo-fi overlay: color tint + grain texture -->
+  <div class="kv-overlay" aria-hidden="true"></div>
+
+  <!-- Grain texture on top of video, behind logo -->
+  <div class="kv-grain" aria-hidden="true"></div>
+
+  <!-- Logo (inlined SVG for stroke animation) -->
+  <div class="kv-logo" aria-label="uneune">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 285.98 33.88"
+      class="kv-logo-svg"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <!-- 3 strands, same path, different dash rhythm & speed -->
+      <path class="kv-logo-path kv-strand-a" d="M285.41,16.93l-5.08-2.17c-.47-.2-1.02.02-1.23.49l-1.01,2.37-3.35,1.38-.24-.57c-.43-1.04-1.61-1.53-2.65-1.11l-12.7,5.22c-1.04.43-1.53,1.61-1.11,2.65l.37.9c-1.21.62-2.46,1.12-3.76,1.47-1.31.36-2.62.54-3.93.54-2.44,0-4.38-.52-5.83-1.56,4.02-2.8,6.88-5.4,8.57-7.79,1.69-2.4,2.54-5.04,2.54-7.93,0-2.12-.43-4-1.29-5.62-.86-1.62-2.05-2.9-3.59-3.83s-3.3-1.39-5.29-1.39c-2.35,0-4.45.62-6.3,1.86s-3.3,2.94-4.33,5.08c-1.04,2.15-1.56,4.62-1.56,7.42,0,4.16.88,7.77,2.64,10.84-1.81,1.04-3.39,1.78-4.75,2.2-1.35.43-2.69.65-4,.65s-2.38-.51-3.08-1.52c-.7-1.02-1.05-2.83-1.05-5.46v-7.93c0-4.16-.96-7.39-2.88-9.69-1.92-2.3-4.64-3.45-8.16-3.45-2.44,0-4.65.58-6.64,1.73-1.99,1.15-3.61,2.79-4.88,4.91-.54-2.03-1.51-3.65-2.91-4.85-1.4-1.2-3.12-1.8-5.15-1.8-5.33,0-8.94,3.52-10.84,10.57l-2.03,7.93c-.86,3.44-1.86,5.89-3.01,7.35-1.15,1.47-2.45,2.2-3.9,2.2-1.76,0-3.02-.67-3.76-2-.74-1.33-1.12-3.2-1.12-5.59V.95c-.99-.31-2.03-.47-3.12-.47-.59,0-1.15.05-1.7.14-.54.09-.99.2-1.35.34v12.74c0,9.44-3.23,14.16-9.69,14.16-2.71,0-4.7-.89-5.96-2.68-1.27-1.78-1.9-4.64-1.9-8.57V.95c-1-.31-2.01-.47-3.05-.47-.59,0-1.15.05-1.7.14-.54.09-1.01.2-1.42.34v5.9c0,4.11-.69,7.77-2.07,10.98-1.38,3.21-3.28,5.72-5.69,7.55-2.42,1.83-5.16,2.74-8.23,2.74-.01,0-.02,0-.04,0-.01,0-.02,0-.03,0-2.44,0-4.38-.52-5.83-1.56,4.02-2.8,6.88-5.4,8.57-7.79,1.69-2.4,2.54-5.04,2.54-7.93,0-2.12-.43-4-1.29-5.62-.86-1.62-2.05-2.9-3.59-3.83s-3.3-1.39-5.29-1.39c-2.35,0-4.45.62-6.3,1.86-1.85,1.24-3.3,2.94-4.33,5.08-1.04,2.15-1.56,4.62-1.56,7.42,0,4.16.88,7.77,2.64,10.84-1.81,1.04-3.39,1.78-4.75,2.2-1.35.43-2.69.65-4,.65s-2.38-.51-3.08-1.52c-.7-1.02-1.05-2.83-1.05-5.46v-7.93c0-4.16-.96-7.39-2.88-9.69-1.92-2.3-4.64-3.45-8.16-3.45-2.44,0-4.65.58-6.64,1.73-1.99,1.15-3.61,2.79-4.88,4.91-.54-2.03-1.51-3.65-2.91-4.85-1.4-1.2-3.12-1.8-5.15-1.8-5.33,0-8.94,3.52-10.84,10.57l-2.03,7.93c-.86,3.44-1.86,5.89-3.01,7.35-1.15,1.47-2.45,2.2-3.9,2.2-1.76,0-3.02-.67-3.76-2-.74-1.33-1.12-3.2-1.12-5.59V.95c-1-.31-2.03-.47-3.12-.47-.59,0-1.15.05-1.69.14-.54.09-1,.2-1.36.34v12.74c0,9.44-3.23,14.16-9.69,14.16-2.71,0-4.7-.89-5.96-2.68-1.27-1.78-1.9-4.64-1.9-8.57V.95c-1-.31-2.01-.47-3.05-.47-.59,0-1.15.05-1.69.14-.54.09-1.02.2-1.42.34v8.2c0,2.58-.35,4.9-1.05,6.98-.7,2.08-1.57,3.94-2.61,5.59s-2.1,3.06-3.18,4.24C1.76,27.13.81,28.1,0,28.87c.23,1.09.7,2.01,1.42,2.78.72.77,1.58,1.33,2.58,1.69,1.17-.81,2.36-1.94,3.56-3.39,1.2-1.45,2.29-3.07,3.29-4.88,1.94,5.87,6.08,8.81,12.4,8.81,2.71,0,5.06-.49,7.05-1.46,1.99-.97,3.61-2.38,4.88-4.24,1.54,3.79,4.47,5.69,8.81,5.69,3.34,0,6.06-1.03,8.13-3.08,2.08-2.05,3.7-5.32,4.88-9.79l2.51-9.76c.5-1.9,1.09-3.28,1.76-4.13.68-.86,1.49-1.29,2.44-1.29,2.08,0,3.12,1.83,3.12,5.49v21.62c.95.31,1.96.47,3.05.47.5,0,1.02-.04,1.56-.14.54-.09,1.04-.2,1.49-.34v-8.4c0-3.71.42-6.96,1.25-9.76.84-2.8,2.01-4.99,3.52-6.57,1.51-1.58,3.26-2.37,5.25-2.37,3.84,0,5.76,2.44,5.76,7.32v8.67c0,4.29.95,7.37,2.85,9.25,1.9,1.87,4.22,2.81,6.98,2.81,3.98,0,8.13-1.35,12.47-4.06,1.27,1.26,2.85,2.26,4.75,2.98s3.93,1.08,6.1,1.08c.03,0,.05,0,.07,0,.02,0,.04,0,.06,0,3.61,0,6.9-.85,9.86-2.54,2.96-1.69,5.41-4.01,7.35-6.95,1.85,6.33,6.06,9.49,12.61,9.49,2.71,0,5.06-.49,7.04-1.46,1.99-.97,3.61-2.38,4.88-4.24,1.54,3.79,4.47,5.69,8.8,5.69,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3.34,0,6.05-1.03,8.13-3.08,2.08-2.05,3.7-5.32,4.88-9.79l2.51-9.76c.5-1.9,1.09-3.28,1.76-4.13.68-.86,1.49-1.29,2.44-1.29,2.08,0,3.12,1.83,3.12,5.49v21.62c.95.31,1.96.47,3.05.47.5,0,1.02-.04,1.56-.14.54-.09,1.04-.2,1.49-.34v-8.4c0-3.71.42-6.96,1.25-9.76.84-2.8,2.01-4.99,3.52-6.57,1.51-1.58,3.26-2.37,5.25-2.37,3.84,0,5.76,2.44,5.76,7.32v8.67c0,4.29.95,7.37,2.85,9.25,1.9,1.87,4.22,2.81,6.98,2.81,3.98,0,8.13-1.35,12.47-4.06,1.27,1.26,2.85,2.26,4.75,2.98s3.93,1.08,6.1,1.08h.07c1.85,0,3.61-.25,5.29-.74,1.67-.5,3.25-1.17,4.73-2.03l.32.78c.43,1.04,1.61,1.53,2.65,1.11l12.7-5.22c1.04-.43,1.53-1.61,1.11-2.65l-.41-1,3.35-1.38,2.32.99c.47.2,1.02-.02,1.23-.49l2.17-5.08c.2-.47-.02-1.02-.49-1.23ZM112.9,22.36c-1.27-2.12-1.9-4.97-1.9-8.54,0-2.31.58-4.25,1.73-5.83,1.15-1.58,2.61-2.37,4.37-2.37,1.4,0,2.5.46,3.29,1.39.79.93,1.19,2.2,1.19,3.83,0,1.76-.71,3.61-2.13,5.56-1.42,1.94-3.6,3.93-6.54,5.96ZM241.44,22.36c-1.27-2.12-1.9-4.97-1.9-8.54,0-2.31.58-4.25,1.73-5.83,1.15-1.58,2.61-2.37,4.37-2.37,1.4,0,2.5.46,3.29,1.39.79.93,1.19,2.2,1.19,3.83,0,1.76-.71,3.61-2.13,5.56-1.42,1.94-3.6,3.93-6.54,5.96Z"/>
+      <path class="kv-logo-path kv-strand-b" d="M285.41,16.93l-5.08-2.17c-.47-.2-1.02.02-1.23.49l-1.01,2.37-3.35,1.38-.24-.57c-.43-1.04-1.61-1.53-2.65-1.11l-12.7,5.22c-1.04.43-1.53,1.61-1.11,2.65l.37.9c-1.21.62-2.46,1.12-3.76,1.47-1.31.36-2.62.54-3.93.54-2.44,0-4.38-.52-5.83-1.56,4.02-2.8,6.88-5.4,8.57-7.79,1.69-2.4,2.54-5.04,2.54-7.93,0-2.12-.43-4-1.29-5.62-.86-1.62-2.05-2.9-3.59-3.83s-3.3-1.39-5.29-1.39c-2.35,0-4.45.62-6.3,1.86s-3.3,2.94-4.33,5.08c-1.04,2.15-1.56,4.62-1.56,7.42,0,4.16.88,7.77,2.64,10.84-1.81,1.04-3.39,1.78-4.75,2.2-1.35.43-2.69.65-4,.65s-2.38-.51-3.08-1.52c-.7-1.02-1.05-2.83-1.05-5.46v-7.93c0-4.16-.96-7.39-2.88-9.69-1.92-2.3-4.64-3.45-8.16-3.45-2.44,0-4.65.58-6.64,1.73-1.99,1.15-3.61,2.79-4.88,4.91-.54-2.03-1.51-3.65-2.91-4.85-1.4-1.2-3.12-1.8-5.15-1.8-5.33,0-8.94,3.52-10.84,10.57l-2.03,7.93c-.86,3.44-1.86,5.89-3.01,7.35-1.15,1.47-2.45,2.2-3.9,2.2-1.76,0-3.02-.67-3.76-2-.74-1.33-1.12-3.2-1.12-5.59V.95c-.99-.31-2.03-.47-3.12-.47-.59,0-1.15.05-1.7.14-.54.09-.99.2-1.35.34v12.74c0,9.44-3.23,14.16-9.69,14.16-2.71,0-4.7-.89-5.96-2.68-1.27-1.78-1.9-4.64-1.9-8.57V.95c-1-.31-2.01-.47-3.05-.47-.59,0-1.15.05-1.7.14-.54.09-1.01.2-1.42.34v5.9c0,4.11-.69,7.77-2.07,10.98-1.38,3.21-3.28,5.72-5.69,7.55-2.42,1.83-5.16,2.74-8.23,2.74-.01,0-.02,0-.04,0-.01,0-.02,0-.03,0-2.44,0-4.38-.52-5.83-1.56,4.02-2.8,6.88-5.4,8.57-7.79,1.69-2.4,2.54-5.04,2.54-7.93,0-2.12-.43-4-1.29-5.62-.86-1.62-2.05-2.9-3.59-3.83s-3.3-1.39-5.29-1.39c-2.35,0-4.45.62-6.3,1.86-1.85,1.24-3.3,2.94-4.33,5.08-1.04,2.15-1.56,4.62-1.56,7.42,0,4.16.88,7.77,2.64,10.84-1.81,1.04-3.39,1.78-4.75,2.2-1.35.43-2.69.65-4,.65s-2.38-.51-3.08-1.52c-.7-1.02-1.05-2.83-1.05-5.46v-7.93c0-4.16-.96-7.39-2.88-9.69-1.92-2.3-4.64-3.45-8.16-3.45-2.44,0-4.65.58-6.64,1.73-1.99,1.15-3.61,2.79-4.88,4.91-.54-2.03-1.51-3.65-2.91-4.85-1.4-1.2-3.12-1.8-5.15-1.8-5.33,0-8.94,3.52-10.84,10.57l-2.03,7.93c-.86,3.44-1.86,5.89-3.01,7.35-1.15,1.47-2.45,2.2-3.9,2.2-1.76,0-3.02-.67-3.76-2-.74-1.33-1.12-3.2-1.12-5.59V.95c-1-.31-2.03-.47-3.12-.47-.59,0-1.15.05-1.69.14-.54.09-1,.2-1.36.34v12.74c0,9.44-3.23,14.16-9.69,14.16-2.71,0-4.7-.89-5.96-2.68-1.27-1.78-1.9-4.64-1.9-8.57V.95c-1-.31-2.01-.47-3.05-.47-.59,0-1.15.05-1.69.14-.54.09-1.02.2-1.42.34v8.2c0,2.58-.35,4.9-1.05,6.98-.7,2.08-1.57,3.94-2.61,5.59s-2.1,3.06-3.18,4.24C1.76,27.13.81,28.1,0,28.87c.23,1.09.7,2.01,1.42,2.78.72.77,1.58,1.33,2.58,1.69,1.17-.81,2.36-1.94,3.56-3.39,1.2-1.45,2.29-3.07,3.29-4.88,1.94,5.87,6.08,8.81,12.4,8.81,2.71,0,5.06-.49,7.05-1.46,1.99-.97,3.61-2.38,4.88-4.24,1.54,3.79,4.47,5.69,8.81,5.69,3.34,0,6.06-1.03,8.13-3.08,2.08-2.05,3.7-5.32,4.88-9.79l2.51-9.76c.5-1.9,1.09-3.28,1.76-4.13.68-.86,1.49-1.29,2.44-1.29,2.08,0,3.12,1.83,3.12,5.49v21.62c.95.31,1.96.47,3.05.47.5,0,1.02-.04,1.56-.14.54-.09,1.04-.2,1.49-.34v-8.4c0-3.71.42-6.96,1.25-9.76.84-2.8,2.01-4.99,3.52-6.57,1.51-1.58,3.26-2.37,5.25-2.37,3.84,0,5.76,2.44,5.76,7.32v8.67c0,4.29.95,7.37,2.85,9.25,1.9,1.87,4.22,2.81,6.98,2.81,3.98,0,8.13-1.35,12.47-4.06,1.27,1.26,2.85,2.26,4.75,2.98s3.93,1.08,6.1,1.08c.03,0,.05,0,.07,0,.02,0,.04,0,.06,0,3.61,0,6.9-.85,9.86-2.54,2.96-1.69,5.41-4.01,7.35-6.95,1.85,6.33,6.06,9.49,12.61,9.49,2.71,0,5.06-.49,7.04-1.46,1.99-.97,3.61-2.38,4.88-4.24,1.54,3.79,4.47,5.69,8.8,5.69,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3.34,0,6.05-1.03,8.13-3.08,2.08-2.05,3.7-5.32,4.88-9.79l2.51-9.76c.5-1.9,1.09-3.28,1.76-4.13.68-.86,1.49-1.29,2.44-1.29,2.08,0,3.12,1.83,3.12,5.49v21.62c.95.31,1.96.47,3.05.47.5,0,1.02-.04,1.56-.14.54-.09,1.04-.2,1.49-.34v-8.4c0-3.71.42-6.96,1.25-9.76.84-2.8,2.01-4.99,3.52-6.57,1.51-1.58,3.26-2.37,5.25-2.37,3.84,0,5.76,2.44,5.76,7.32v8.67c0,4.29.95,7.37,2.85,9.25,1.9,1.87,4.22,2.81,6.98,2.81,3.98,0,8.13-1.35,12.47-4.06,1.27,1.26,2.85,2.26,4.75,2.98s3.93,1.08,6.1,1.08h.07c1.85,0,3.61-.25,5.29-.74,1.67-.5,3.25-1.17,4.73-2.03l.32.78c.43,1.04,1.61,1.53,2.65,1.11l12.7-5.22c1.04-.43,1.53-1.61,1.11-2.65l-.41-1,3.35-1.38,2.32.99c.47.2,1.02-.02,1.23-.49l2.17-5.08c.2-.47-.02-1.02-.49-1.23ZM112.9,22.36c-1.27-2.12-1.9-4.97-1.9-8.54,0-2.31.58-4.25,1.73-5.83,1.15-1.58,2.61-2.37,4.37-2.37,1.4,0,2.5.46,3.29,1.39.79.93,1.19,2.2,1.19,3.83,0,1.76-.71,3.61-2.13,5.56-1.42,1.94-3.6,3.93-6.54,5.96ZM241.44,22.36c-1.27-2.12-1.9-4.97-1.9-8.54,0-2.31.58-4.25,1.73-5.83,1.15-1.58,2.61-2.37,4.37-2.37,1.4,0,2.5.46,3.29,1.39.79.93,1.19,2.2,1.19,3.83,0,1.76-.71,3.61-2.13,5.56-1.42,1.94-3.6,3.93-6.54,5.96Z"/>
+      <path class="kv-logo-path kv-strand-c" d="M285.41,16.93l-5.08-2.17c-.47-.2-1.02.02-1.23.49l-1.01,2.37-3.35,1.38-.24-.57c-.43-1.04-1.61-1.53-2.65-1.11l-12.7,5.22c-1.04.43-1.53,1.61-1.11,2.65l.37.9c-1.21.62-2.46,1.12-3.76,1.47-1.31.36-2.62.54-3.93.54-2.44,0-4.38-.52-5.83-1.56,4.02-2.8,6.88-5.4,8.57-7.79,1.69-2.4,2.54-5.04,2.54-7.93,0-2.12-.43-4-1.29-5.62-.86-1.62-2.05-2.9-3.59-3.83s-3.3-1.39-5.29-1.39c-2.35,0-4.45.62-6.3,1.86s-3.3,2.94-4.33,5.08c-1.04,2.15-1.56,4.62-1.56,7.42,0,4.16.88,7.77,2.64,10.84-1.81,1.04-3.39,1.78-4.75,2.2-1.35.43-2.69.65-4,.65s-2.38-.51-3.08-1.52c-.7-1.02-1.05-2.83-1.05-5.46v-7.93c0-4.16-.96-7.39-2.88-9.69-1.92-2.3-4.64-3.45-8.16-3.45-2.44,0-4.65.58-6.64,1.73-1.99,1.15-3.61,2.79-4.88,4.91-.54-2.03-1.51-3.65-2.91-4.85-1.4-1.2-3.12-1.8-5.15-1.8-5.33,0-8.94,3.52-10.84,10.57l-2.03,7.93c-.86,3.44-1.86,5.89-3.01,7.35-1.15,1.47-2.45,2.2-3.9,2.2-1.76,0-3.02-.67-3.76-2-.74-1.33-1.12-3.2-1.12-5.59V.95c-.99-.31-2.03-.47-3.12-.47-.59,0-1.15.05-1.7.14-.54.09-.99.2-1.35.34v12.74c0,9.44-3.23,14.16-9.69,14.16-2.71,0-4.7-.89-5.96-2.68-1.27-1.78-1.9-4.64-1.9-8.57V.95c-1-.31-2.01-.47-3.05-.47-.59,0-1.15.05-1.7.14-.54.09-1.01.2-1.42.34v5.9c0,4.11-.69,7.77-2.07,10.98-1.38,3.21-3.28,5.72-5.69,7.55-2.42,1.83-5.16,2.74-8.23,2.74-.01,0-.02,0-.04,0-.01,0-.02,0-.03,0-2.44,0-4.38-.52-5.83-1.56,4.02-2.8,6.88-5.4,8.57-7.79,1.69-2.4,2.54-5.04,2.54-7.93,0-2.12-.43-4-1.29-5.62-.86-1.62-2.05-2.9-3.59-3.83s-3.3-1.39-5.29-1.39c-2.35,0-4.45.62-6.3,1.86-1.85,1.24-3.3,2.94-4.33,5.08-1.04,2.15-1.56,4.62-1.56,7.42,0,4.16.88,7.77,2.64,10.84-1.81,1.04-3.39,1.78-4.75,2.2-1.35.43-2.69.65-4,.65s-2.38-.51-3.08-1.52c-.7-1.02-1.05-2.83-1.05-5.46v-7.93c0-4.16-.96-7.39-2.88-9.69-1.92-2.3-4.64-3.45-8.16-3.45-2.44,0-4.65.58-6.64,1.73-1.99,1.15-3.61,2.79-4.88,4.91-.54-2.03-1.51-3.65-2.91-4.85-1.4-1.2-3.12-1.8-5.15-1.8-5.33,0-8.94,3.52-10.84,10.57l-2.03,7.93c-.86,3.44-1.86,5.89-3.01,7.35-1.15,1.47-2.45,2.2-3.9,2.2-1.76,0-3.02-.67-3.76-2-.74-1.33-1.12-3.2-1.12-5.59V.95c-1-.31-2.03-.47-3.12-.47-.59,0-1.15.05-1.69.14-.54.09-1,.2-1.36.34v12.74c0,9.44-3.23,14.16-9.69,14.16-2.71,0-4.7-.89-5.96-2.68-1.27-1.78-1.9-4.64-1.9-8.57V.95c-1-.31-2.01-.47-3.05-.47-.59,0-1.15.05-1.69.14-.54.09-1.02.2-1.42.34v8.2c0,2.58-.35,4.9-1.05,6.98-.7,2.08-1.57,3.94-2.61,5.59s-2.1,3.06-3.18,4.24C1.76,27.13.81,28.1,0,28.87c.23,1.09.7,2.01,1.42,2.78.72.77,1.58,1.33,2.58,1.69,1.17-.81,2.36-1.94,3.56-3.39,1.2-1.45,2.29-3.07,3.29-4.88,1.94,5.87,6.08,8.81,12.4,8.81,2.71,0,5.06-.49,7.05-1.46,1.99-.97,3.61-2.38,4.88-4.24,1.54,3.79,4.47,5.69,8.81,5.69,3.34,0,6.06-1.03,8.13-3.08,2.08-2.05,3.7-5.32,4.88-9.79l2.51-9.76c.5-1.9,1.09-3.28,1.76-4.13.68-.86,1.49-1.29,2.44-1.29,2.08,0,3.12,1.83,3.12,5.49v21.62c.95.31,1.96.47,3.05.47.5,0,1.02-.04,1.56-.14.54-.09,1.04-.2,1.49-.34v-8.4c0-3.71.42-6.96,1.25-9.76.84-2.8,2.01-4.99,3.52-6.57,1.51-1.58,3.26-2.37,5.25-2.37,3.84,0,5.76,2.44,5.76,7.32v8.67c0,4.29.95,7.37,2.85,9.25,1.9,1.87,4.22,2.81,6.98,2.81,3.98,0,8.13-1.35,12.47-4.06,1.27,1.26,2.85,2.26,4.75,2.98s3.93,1.08,6.1,1.08c.03,0,.05,0,.07,0,.02,0,.04,0,.06,0,3.61,0,6.9-.85,9.86-2.54,2.96-1.69,5.41-4.01,7.35-6.95,1.85,6.33,6.06,9.49,12.61,9.49,2.71,0,5.06-.49,7.04-1.46,1.99-.97,3.61-2.38,4.88-4.24,1.54,3.79,4.47,5.69,8.8,5.69,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3.34,0,6.05-1.03,8.13-3.08,2.08-2.05,3.7-5.32,4.88-9.79l2.51-9.76c.5-1.9,1.09-3.28,1.76-4.13.68-.86,1.49-1.29,2.44-1.29,2.08,0,3.12,1.83,3.12,5.49v21.62c.95.31,1.96.47,3.05.47.5,0,1.02-.04,1.56-.14.54-.09,1.04-.2,1.49-.34v-8.4c0-3.71.42-6.96,1.25-9.76.84-2.8,2.01-4.99,3.52-6.57,1.51-1.58,3.26-2.37,5.25-2.37,3.84,0,5.76,2.44,5.76,7.32v8.67c0,4.29.95,7.37,2.85,9.25,1.9,1.87,4.22,2.81,6.98,2.81,3.98,0,8.13-1.35,12.47-4.06,1.27,1.26,2.85,2.26,4.75,2.98s3.93,1.08,6.1,1.08h.07c1.85,0,3.61-.25,5.29-.74,1.67-.5,3.25-1.17,4.73-2.03l.32.78c.43,1.04,1.61,1.53,2.65,1.11l12.7-5.22c1.04-.43,1.53-1.61,1.11-2.65l-.41-1,3.35-1.38,2.32.99c.47.2,1.02-.02,1.23-.49l2.17-5.08c.2-.47-.02-1.02-.49-1.23ZM112.9,22.36c-1.27-2.12-1.9-4.97-1.9-8.54,0-2.31.58-4.25,1.73-5.83,1.15-1.58,2.61-2.37,4.37-2.37,1.4,0,2.5.46,3.29,1.39.79.93,1.19,2.2,1.19,3.83,0,1.76-.71,3.61-2.13,5.56-1.42,1.94-3.6,3.93-6.54,5.96ZM241.44,22.36c-1.27-2.12-1.9-4.97-1.9-8.54,0-2.31.58-4.25,1.73-5.83,1.15-1.58,2.61-2.37,4.37-2.37,1.4,0,2.5.46,3.29,1.39.79.93,1.19,2.2,1.19,3.83,0,1.76-.71,3.61-2.13,5.56-1.42,1.94-3.6,3.93-6.54,5.96Z"/>
+    </svg>
+  </div>
+
+  <div class="kv-scroll" aria-hidden="true">
+    <span>scroll</span>
+  </div>
+</section>
+
+<style>
+  #kv {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #kv-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ── Lo-fi overlay ───────────────────────────────────────────────────── */
+  .kv-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(5, 8, 28, 0.38);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E"),
+      linear-gradient(rgba(190, 85, 15, 0.09), rgba(190, 85, 15, 0.19)),
+      linear-gradient(rgba(5, 8, 28, 0.38), rgba(5, 8, 28, 0.38));
+    background-blend-mode: multiply;
+    opacity: 0.55;
+    mix-blend-mode: multiply;
+  }
+
+  /* ── KV grain (video前面 / logo背面) ─────────────────────────────────── */
+  .kv-grain {
+    --kv-grain-opacity: 0.28; /* 重ね量はここで調整 */
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+    opacity: var(--kv-grain-opacity);
+  }
+
+  /* ── Logo ────────────────────────────────────────────────────────────── */
+  .kv-logo {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .kv-logo-svg {
+    width: min(10000px, 80vw);
+    overflow: visible;
+  }
+
+  .kv-logo-svg path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 0.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 9000;
+    stroke-dashoffset: 9000;
+    /* animation: dash 30s linear forwards, opa 5s linear forwards; */
+    animation: dash 30s linear forwards, opa 5s linear forwards;
+  }
+
+  @keyframes dash {
+    0%   { stroke-dashoffset: 9000; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  @keyframes opa {
+    0%   { fill: rgba(250, 250, 250, 0); }
+    80%  { fill: rgba(250, 250, 250, 0); }
+    100% { fill: rgba(250, 250, 250, 0.08); }
+  }
+
+  /* ── Scroll indicator ────────────────────────────────────────────────── */
+  .kv-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.35);
+    z-index: 3;
+    opacity: 0;
+    animation: kvScrollIn 1s ease 1.2s forwards;
+  }
+
+  .kv-scroll::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.35), transparent);
+    transform-origin: top;
+    animation: scrollLine 2.4s ease-in-out 1.8s infinite;
+  }
+
+  @keyframes kvScrollIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes scrollLine {
+    0%   { transform: scaleY(0); opacity: 0; }
+    20%  { opacity: 1; }
+    65%  { transform: scaleY(1); opacity: 1; }
+    100% { transform: scaleY(1); opacity: 0; }
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+  import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+  import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+  import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+  import GUI from 'lil-gui';
+
+  // RGB Shift Shader
+  const RGBShiftShader = {
+    uniforms: {
+      tDiffuse: { value: null },
+      uAmount: { value: 0.003 },
+      uAngle: { value: 0.0 },
+      uTime: { value: 0.0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform float uAmount;
+      uniform float uAngle;
+      uniform float uTime;
+      varying vec2 vUv;
+
+      void main() {
+        // Animate the shift direction
+        float angle = uAngle + uTime * 0.5;
+        vec2 offset = uAmount * vec2(cos(angle), sin(angle));
+
+        // Sample each color channel with offset
+        float r = texture2D(tDiffuse, vUv + offset).r;
+        float g = texture2D(tDiffuse, vUv).g;
+        float b = texture2D(tDiffuse, vUv - offset).b;
+
+        gl_FragColor = vec4(r, g, b, 1.0);
+      }
+    `,
+  };
+
+  // Glitch Shader
+  const GlitchShader = {
+    uniforms: {
+      tDiffuse: { value: null },
+      uTime: { value: 0.0 },
+      uIntensity: { value: 0.1 },
+      uScanlineIntensity: { value: 0.1 },
+      uNoiseIntensity: { value: 0.08 },
+      uGlitchSpeed: { value: 1.0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform float uTime;
+      uniform float uIntensity;
+      uniform float uScanlineIntensity;
+      uniform float uNoiseIntensity;
+      uniform float uGlitchSpeed;
+      varying vec2 vUv;
+
+      // Random function
+      float random(vec2 st) {
+        return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
+      }
+
+      // Noise function
+      float noise(vec2 st) {
+        vec2 i = floor(st);
+        vec2 f = fract(st);
+        float a = random(i);
+        float b = random(i + vec2(1.0, 0.0));
+        float c = random(i + vec2(0.0, 1.0));
+        float d = random(i + vec2(1.0, 1.0));
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+      }
+
+      void main() {
+        vec2 uv = vUv;
+        float time = uTime * uGlitchSpeed;
+
+        // Glitch block displacement
+        float glitchLine = step(0.99, random(vec2(floor(time * 20.0), floor(uv.y * 20.0))));
+        float blockNoise = random(vec2(floor(time * 10.0), floor(uv.y * 8.0)));
+        float displacement = (blockNoise - 0.5) * uIntensity * glitchLine;
+        uv.x += displacement;
+
+        // Horizontal slice glitch
+        float sliceY = floor(uv.y * 50.0) / 50.0;
+        float sliceGlitch = step(0.97, random(vec2(time * 5.0, sliceY)));
+        uv.x += sliceGlitch * (random(vec2(time, sliceY)) - 0.5) * uIntensity * 0.5;
+
+        // Clamp UV to valid range
+        uv = clamp(uv, 0.0, 1.0);
+
+        // Sample with distorted UV
+        vec4 color = texture2D(tDiffuse, uv);
+
+        // RGB split on glitch
+        float rgbSplit = displacement * 2.0;
+        color.r = texture2D(tDiffuse, clamp(uv + vec2(rgbSplit, 0.0), 0.0, 1.0)).r;
+        color.b = texture2D(tDiffuse, clamp(uv - vec2(rgbSplit, 0.0), 0.0, 1.0)).b;
+
+        // Scanlines
+        float scanline = sin(vUv.y * 800.0 + time * 10.0) * 0.5 + 0.5;
+        color.rgb -= scanline * uScanlineIntensity;
+
+        // Digital noise
+        float noiseVal = random(vUv + fract(time)) * uNoiseIntensity;
+        color.rgb += noiseVal - uNoiseIntensity * 0.5;
+
+        // Occasional color shift
+        float colorShift = step(0.995, random(vec2(floor(time * 30.0), 0.0)));
+        color.rgb = mix(color.rgb, color.gbr, colorShift * 0.5);
+
+        gl_FragColor = color;
+      }
+    `,
+  };
+
+  // Amazing Shader - Bloom + Vignette + Wave Distortion + Film Grain + Color Grade
+  const AmazingShader = {
+    uniforms: {
+      tDiffuse: { value: null },
+      uTime: { value: 0.0 },
+      uBloomIntensity: { value: 0.3 },
+      uBloomThreshold: { value: 0.6 },
+      uVignetteIntensity: { value: 0.4 },
+      uVignetteRadius: { value: 0.8 },
+      uWaveIntensity: { value: 0.008 },
+      uWaveFrequency: { value: 3.0 },
+      uFilmGrain: { value: 0.08 },
+      uColorShift: { value: 0.1 },
+      uSaturation: { value: 1.1 },
+      uContrast: { value: 1.05 },
+      uPulseIntensity: { value: 0.15 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform float uTime;
+      uniform float uBloomIntensity;
+      uniform float uBloomThreshold;
+      uniform float uVignetteIntensity;
+      uniform float uVignetteRadius;
+      uniform float uWaveIntensity;
+      uniform float uWaveFrequency;
+      uniform float uFilmGrain;
+      uniform float uColorShift;
+      uniform float uSaturation;
+      uniform float uContrast;
+      uniform float uPulseIntensity;
+      varying vec2 vUv;
+
+      // Random
+      float random(vec2 st) {
+        return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
+      }
+
+      // Simplex-like noise for smooth waves
+      float snoise(vec2 st) {
+        vec2 i = floor(st);
+        vec2 f = fract(st);
+        float a = random(i);
+        float b = random(i + vec2(1.0, 0.0));
+        float c = random(i + vec2(0.0, 1.0));
+        float d = random(i + vec2(1.0, 1.0));
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+      }
+
+      // Luma
+      float getLuma(vec3 color) {
+        return dot(color, vec3(0.299, 0.587, 0.114));
+      }
+
+      void main() {
+        vec2 uv = vUv;
+        vec2 center = vec2(0.5);
+
+        // Wave distortion
+        float wave1 = sin(uv.y * uWaveFrequency * 10.0 + uTime * 2.0) * uWaveIntensity;
+        float wave2 = sin(uv.x * uWaveFrequency * 8.0 + uTime * 1.5) * uWaveIntensity * 0.5;
+        float wave3 = snoise(uv * 5.0 + uTime * 0.5) * uWaveIntensity * 0.3;
+        uv.x += wave1 + wave3;
+        uv.y += wave2 + wave3;
+
+        // Radial pulse
+        float dist = distance(vUv, center);
+        float pulse = sin(uTime * 2.0) * 0.5 + 0.5;
+        uv += (uv - center) * pulse * uPulseIntensity * 0.02;
+
+        // Clamp UV to valid range
+        uv = clamp(uv, 0.0, 1.0);
+
+        // Sample base color
+        vec4 color = texture2D(tDiffuse, uv);
+
+        // Fake bloom (bright area glow)
+        vec4 bloom = vec4(0.0);
+        float samples = 8.0;
+        float blurSize = 0.015;
+        for (float i = 0.0; i < 8.0; i++) {
+          float angle = i * 3.14159 * 2.0 / samples;
+          vec2 offset = vec2(cos(angle), sin(angle)) * blurSize;
+          vec2 sampleUv = clamp(uv + offset, 0.0, 1.0);
+          vec4 sampleColor = texture2D(tDiffuse, sampleUv);
+          float lum = getLuma(sampleColor.rgb);
+          if (lum > uBloomThreshold) {
+            bloom += sampleColor * (lum - uBloomThreshold);
+          }
+        }
+        bloom /= samples;
+        color.rgb += bloom.rgb * uBloomIntensity;
+
+        // Color grading - dreamy color shift
+        float timeShift = sin(uTime * 0.5) * 0.5 + 0.5;
+        vec3 tint1 = vec3(1.0, 0.9, 0.95); // Warm pink
+        vec3 tint2 = vec3(0.9, 0.95, 1.0); // Cool blue
+        vec3 tint = mix(tint1, tint2, timeShift);
+        color.rgb *= mix(vec3(1.0), tint, uColorShift);
+
+        // Saturation
+        float gray = getLuma(color.rgb);
+        color.rgb = mix(vec3(gray), color.rgb, uSaturation);
+
+        // Contrast
+        color.rgb = (color.rgb - 0.5) * uContrast + 0.5;
+
+        // Vignette
+        float vignette = 1.0 - smoothstep(uVignetteRadius, uVignetteRadius + 0.4, dist * 1.5);
+        color.rgb *= mix(1.0, vignette, uVignetteIntensity);
+
+        // Film grain
+        float grain = (random(vUv + fract(uTime * 0.1)) - 0.5) * uFilmGrain;
+        color.rgb += grain;
+
+        // Subtle chromatic pulse at edges
+        float edgeDist = smoothstep(0.3, 0.7, dist);
+        float chromaPulse = sin(uTime * 3.0 + dist * 10.0) * 0.5 + 0.5;
+        color.r += edgeDist * chromaPulse * 0.02;
+        color.b += edgeDist * (1.0 - chromaPulse) * 0.02;
+
+        gl_FragColor = color;
+      }
+    `,
+  };
+
+  function initKVVideo() {
+    const canvas = document.getElementById('kv-canvas') as HTMLCanvasElement;
+    const video = document.getElementById('kv-video-src') as HTMLVideoElement;
+
+    if (!canvas || !video) return;
+
+    // Three.js setup
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+      alpha: false,
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    // Video texture
+    const videoTexture = new THREE.VideoTexture(video);
+    videoTexture.minFilter = THREE.LinearFilter;
+    videoTexture.magFilter = THREE.LinearFilter;
+    videoTexture.colorSpace = THREE.SRGBColorSpace;
+
+    // Fullscreen plane with cover behavior
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        uTexture: { value: videoTexture },
+        uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+        uVideoResolution: { value: new THREE.Vector2(1920, 1080) },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uTexture;
+        uniform vec2 uResolution;
+        uniform vec2 uVideoResolution;
+        varying vec2 vUv;
+
+        void main() {
+          // object-fit: cover calculation
+          float screenAspect = uResolution.x / uResolution.y;
+          float videoAspect = uVideoResolution.x / uVideoResolution.y;
+
+          vec2 uv = vUv;
+
+          if (screenAspect > videoAspect) {
+            // Screen is wider than video
+            float scale = screenAspect / videoAspect;
+            uv.y = (uv.y - 0.5) / scale + 0.5;
+          } else {
+            // Screen is taller than video
+            float scale = videoAspect / screenAspect;
+            uv.x = (uv.x - 0.5) / scale + 0.5;
+          }
+
+          gl_FragColor = texture2D(uTexture, uv);
+        }
+      `,
+    });
+
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    // Post-processing setup
+    const composer = new EffectComposer(renderer);
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+
+    const rgbShiftPass = new ShaderPass(RGBShiftShader);
+    rgbShiftPass.uniforms.uAmount.value = 0.0025;
+    composer.addPass(rgbShiftPass);
+
+    const glitchPass = new ShaderPass(GlitchShader);
+    composer.addPass(glitchPass);
+
+    const amazingPass = new ShaderPass(AmazingShader);
+    composer.addPass(amazingPass);
+
+    // Mouse tracking
+    const mouse = {
+      x: 0.5,
+      y: 0.5,
+      targetX: 0.5,
+      targetY: 0.5,
+      speed: 0,
+      lastX: 0.5,
+      lastY: 0.5,
+    };
+
+    function onMouseMove(e: MouseEvent) {
+      mouse.targetX = e.clientX / window.innerWidth;
+      mouse.targetY = 1.0 - e.clientY / window.innerHeight;
+    }
+    window.addEventListener('mousemove', onMouseMove);
+
+    // GUI Controls
+    const params = {
+      rgbShift: {
+        enabled: true,
+        amount: 0.0025,
+        angle: 0.0,
+        speed: 0.5,
+      },
+      glitch: {
+        enabled: true,
+        intensity: 0.1,
+        scanlineIntensity: 0.1,
+        noiseIntensity: 0.08,
+        speed: 1.0,
+      },
+      amazing: {
+        enabled: true,
+        bloomIntensity: 0.3,
+        bloomThreshold: 0.6,
+        vignetteIntensity: 0.4,
+        vignetteRadius: 0.8,
+        waveIntensity: 0.008,
+        waveFrequency: 3.0,
+        filmGrain: 0.08,
+        colorShift: 0.1,
+        saturation: 1.1,
+        contrast: 1.05,
+        pulseIntensity: 0.15,
+      },
+    };
+
+    const gui = new GUI({ title: 'Effects' });
+    gui.hide();
+
+    // RGB Shift folder
+    const rgbFolder = gui.addFolder('RGB Shift');
+    rgbFolder.add(params.rgbShift, 'enabled').name('Enabled').onChange((value: boolean) => {
+      rgbShiftPass.enabled = value;
+    });
+    rgbFolder.add(params.rgbShift, 'amount', 0, 0.02, 0.0001).name('Amount').onChange((value: number) => {
+      rgbShiftPass.uniforms.uAmount.value = value;
+    });
+    rgbFolder.add(params.rgbShift, 'angle', 0, Math.PI * 2, 0.01).name('Angle').onChange((value: number) => {
+      rgbShiftPass.uniforms.uAngle.value = value;
+    });
+    rgbFolder.add(params.rgbShift, 'speed', 0, 2, 0.01).name('Animation Speed');
+
+    // Glitch folder
+    const glitchFolder = gui.addFolder('Glitch');
+    glitchFolder.add(params.glitch, 'enabled').name('Enabled').onChange((value: boolean) => {
+      glitchPass.enabled = value;
+    });
+    glitchFolder.add(params.glitch, 'intensity', 0, 0.5, 0.01).name('Intensity').onChange((value: number) => {
+      glitchPass.uniforms.uIntensity.value = value;
+    });
+    glitchFolder.add(params.glitch, 'scanlineIntensity', 0, 0.3, 0.01).name('Scanlines').onChange((value: number) => {
+      glitchPass.uniforms.uScanlineIntensity.value = value;
+    });
+    glitchFolder.add(params.glitch, 'noiseIntensity', 0, 0.3, 0.01).name('Noise').onChange((value: number) => {
+      glitchPass.uniforms.uNoiseIntensity.value = value;
+    });
+    glitchFolder.add(params.glitch, 'speed', 0, 3, 0.1).name('Speed').onChange((value: number) => {
+      glitchPass.uniforms.uGlitchSpeed.value = value;
+    });
+
+    // Amazing folder
+    const amazingFolder = gui.addFolder('Amazing');
+    amazingFolder.add(params.amazing, 'enabled').name('Enabled').onChange((value: boolean) => {
+      amazingPass.enabled = value;
+    });
+    amazingFolder.add(params.amazing, 'bloomIntensity', 0, 1, 0.01).name('Bloom').onChange((value: number) => {
+      amazingPass.uniforms.uBloomIntensity.value = value;
+    });
+    amazingFolder.add(params.amazing, 'bloomThreshold', 0, 1, 0.01).name('Bloom Threshold').onChange((value: number) => {
+      amazingPass.uniforms.uBloomThreshold.value = value;
+    });
+    amazingFolder.add(params.amazing, 'vignetteIntensity', 0, 1, 0.01).name('Vignette').onChange((value: number) => {
+      amazingPass.uniforms.uVignetteIntensity.value = value;
+    });
+    amazingFolder.add(params.amazing, 'waveIntensity', 0, 0.05, 0.001).name('Wave').onChange((value: number) => {
+      amazingPass.uniforms.uWaveIntensity.value = value;
+    });
+    amazingFolder.add(params.amazing, 'waveFrequency', 0, 10, 0.1).name('Wave Freq').onChange((value: number) => {
+      amazingPass.uniforms.uWaveFrequency.value = value;
+    });
+    amazingFolder.add(params.amazing, 'filmGrain', 0, 0.2, 0.01).name('Film Grain').onChange((value: number) => {
+      amazingPass.uniforms.uFilmGrain.value = value;
+    });
+    amazingFolder.add(params.amazing, 'colorShift', 0, 0.5, 0.01).name('Color Shift').onChange((value: number) => {
+      amazingPass.uniforms.uColorShift.value = value;
+    });
+    amazingFolder.add(params.amazing, 'saturation', 0.5, 2, 0.01).name('Saturation').onChange((value: number) => {
+      amazingPass.uniforms.uSaturation.value = value;
+    });
+    amazingFolder.add(params.amazing, 'contrast', 0.5, 2, 0.01).name('Contrast').onChange((value: number) => {
+      amazingPass.uniforms.uContrast.value = value;
+    });
+    amazingFolder.add(params.amazing, 'pulseIntensity', 0, 0.5, 0.01).name('Pulse').onChange((value: number) => {
+      amazingPass.uniforms.uPulseIntensity.value = value;
+    });
+
+    // Update video resolution when metadata loads
+    video.addEventListener('loadedmetadata', () => {
+      material.uniforms.uVideoResolution.value.set(video.videoWidth, video.videoHeight);
+    });
+
+    // Handle resize
+    function onResize() {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+      material.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+    }
+    window.addEventListener('resize', onResize);
+
+    // Animation loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      // Fast mouse tracking (more responsive)
+      mouse.x += (mouse.targetX - mouse.x) * 0.3;
+      mouse.y += (mouse.targetY - mouse.y) * 0.3;
+
+      // Calculate mouse speed with higher sensitivity
+      const dx = mouse.targetX - mouse.lastX;
+      const dy = mouse.targetY - mouse.lastY;
+      const rawSpeed = Math.sqrt(dx * dx + dy * dy);
+      // Quick attack, slower decay for punchy feel
+      if (rawSpeed > mouse.speed) {
+        mouse.speed += (rawSpeed - mouse.speed) * 0.5;
+      } else {
+        mouse.speed += (rawSpeed - mouse.speed) * 0.05;
+      }
+      mouse.lastX = mouse.targetX;
+      mouse.lastY = mouse.targetY;
+
+      // Amplify speed for stronger effect
+      const intensity = Math.min(mouse.speed * 80, 1.0);
+      const intensitySq = intensity * intensity; // Exponential for more punch
+
+      // Apply mouse to effects
+      // RGB Shift: dramatic increase with movement
+      rgbShiftPass.uniforms.uAngle.value = Math.atan2(mouse.y - 0.5, mouse.x - 0.5);
+      rgbShiftPass.uniforms.uAmount.value = params.rgbShift.amount + intensitySq * 0.05;
+      rgbShiftPass.uniforms.uTime.value = elapsed * params.rgbShift.speed;
+
+      // Glitch: strong burst on fast movement
+      glitchPass.uniforms.uIntensity.value = params.glitch.intensity + intensitySq * 0.8;
+      glitchPass.uniforms.uNoiseIntensity.value = params.glitch.noiseIntensity + intensitySq * 0.3;
+      glitchPass.uniforms.uTime.value = elapsed;
+
+      // Amazing: intense wave and pulse
+      amazingPass.uniforms.uWaveIntensity.value = params.amazing.waveIntensity + intensitySq * 0.05;
+      amazingPass.uniforms.uPulseIntensity.value = params.amazing.pulseIntensity + intensitySq * 0.5;
+      amazingPass.uniforms.uBloomIntensity.value = params.amazing.bloomIntensity + intensitySq * 0.4;
+      amazingPass.uniforms.uTime.value = elapsed;
+
+      composer.render();
+    }
+
+    // Start playback and render
+    video.play().catch(() => {
+      // Autoplay blocked - will play on user interaction
+    });
+    animate();
+
+    // Cleanup on page navigation (for Astro View Transitions)
+    document.addEventListener('astro:before-swap', () => {
+      gui.destroy();
+      renderer.dispose();
+      composer.dispose();
+      geometry.dispose();
+      material.dispose();
+      videoTexture.dispose();
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('mousemove', onMouseMove);
+    }, { once: true });
+  }
+
+  // Initialize
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initKVVideo);
+  } else {
+    initKVVideo();
+  }
+</script>

@@ -1,0 +1,374 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import KeyVisual from "../components/KeyVisual.astro";
+import lives from "../data/lives.json";
+import discography from "../data/discography.json";
+
+const now = new Date();
+
+const upcoming = lives.filter((l) => new Date(l.date + "T00:00:00") >= now);
+const past     = lives.filter((l) => new Date(l.date + "T00:00:00") <  now);
+const allShows = [...upcoming, ...past];
+
+function formatDate(str) {
+  const d = new Date(str + "T00:00:00");
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}.${m}.${day}`;
+}
+
+function formatReleaseDate(str) {
+  if (!str) return "";
+  return formatDate(str);
+}
+--- 
+
+<BaseLayout>
+
+  <!-- Key Visual -->
+  <KeyVisual />
+
+  <!-- ========== LIVE ========== -->
+  <section class="section" id="live">
+    <div class="container">
+      <p class="section-label reveal">Live</p>
+      <ul class="live-list">
+        {allShows.map((show, i) => (
+          <li
+            class="live-item reveal"
+            style={`transition-delay: ${i * 0.06}s`}
+          >
+            <span class="live-date">{formatDate(show.date)}</span>
+            <span class="live-info">
+              {show.event && <strong class="live-event">{show.event}</strong>}
+              <span class="live-venue">{show.venue}, {show.city}</span>
+            </span>
+            <span class="live-right">
+              {show.note === "upcoming" && (
+                <span class="live-badge upcoming">Upcoming</span>
+              )}
+              {show.url && (
+                <a href={show.url} target="_blank" rel="noopener" class="live-link">→</a>
+              )}
+            </span>
+          </li>
+        ))}
+        {allShows.length === 0 && (
+          <li class="live-empty reveal">No upcoming shows scheduled.</li>
+        )}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== PROFILE ========== -->
+  <section class="section" id="profile">
+    <div class="container">
+      <p class="section-label reveal">Profile</p>
+      <div class="profile-grid">
+        <div class="profile-text reveal" style="transition-delay: 0.1s">
+          <p>
+            Experimental electronic music producer and performer based in Japan.
+            Working at the intersection of rhythm, texture, and electronic sound design.
+            Performances draw from modular synthesis, field recording, and
+            algorithmic composition.
+          </p>
+          <p>
+            Active since 2019, with releases on independent labels and appearances
+            at electronic music festivals and venues across Japan.
+            ※ Profile text to be updated.
+          </p>
+        </div>
+        <dl class="profile-meta reveal" style="transition-delay: 0.2s">
+          <div class="profile-meta-item">
+            <dt class="profile-meta-label">Based in</dt>
+            <dd>Japan</dd>
+          </div>
+          <div class="profile-meta-item">
+            <dt class="profile-meta-label">Genre</dt>
+            <dd>Electronic / Experimental</dd>
+          </div>
+          <div class="profile-meta-item">
+            <dt class="profile-meta-label">Active</dt>
+            <dd>2019 —</dd>
+          </div>
+          <div class="profile-meta-item">
+            <dt class="profile-meta-label">Booking</dt>
+            <dd>—</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== DISCOGRAPHY ========== -->
+  <section class="section" id="discography">
+    <div class="container">
+      <p class="section-label reveal">Discography</p>
+      <ul class="disc-list">
+        {discography.map((item, i) => (
+          <li
+            class="disc-item reveal"
+            style={`transition-delay: ${i * 0.07}s`}
+          >
+            <div class="disc-cover-wrap">
+              <img
+                class="disc-cover"
+                src={item.cover}
+                alt={`${item.title} cover art`}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+
+            <div class="disc-main">
+              <div class="disc-heading">
+                <span class="disc-year">{item.year}</span>
+                <span class="disc-type">{item.type}</span>
+              </div>
+
+              <h3 class="disc-title">
+                {item.url ? (
+                  <a href={item.url} target="_blank" rel="noopener">{item.title}</a>
+                ) : (
+                  item.title
+                )}
+              </h3>
+
+              <p class="disc-meta">
+                <span>{item.label}</span>
+                {item.releaseDate && <span>{formatReleaseDate(item.releaseDate)}</span>}
+                {item.format && <span>{item.format}</span>}
+                {item.tracks && <span>{item.tracks} tracks</span>}
+              </p>
+
+              {item.description && (
+                <p class="disc-description">{item.description}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+</BaseLayout>
+
+<style>
+  /* ---- Live ---- */
+  .live-list {
+    list-style: none;
+  }
+
+  .live-item {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr auto;
+    gap: 0 1.5rem;
+    align-items: center;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .live-item:first-child { border-top: 1px solid var(--border); }
+
+  .live-date {
+    font-size: 0.76rem;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .live-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+
+  .live-event {
+    font-size: 0.92rem;
+    color: var(--text);
+    font-weight: 300;
+  }
+
+  .live-venue {
+    font-size: 0.74rem;
+    color: var(--text-dim);
+  }
+
+  .live-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .live-badge {
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 0.18rem 0.55rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .live-badge.upcoming { color: var(--text); border-color: #333; }
+
+  .live-link {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    transition: color 0.2s;
+  }
+  .live-link:hover { color: var(--text); }
+
+  .live-empty {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    padding: 1.5rem 0;
+  }
+
+  /* ---- Profile ---- */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .profile-text {
+    font-size: 0.92rem;
+    line-height: 1.9;
+    color: var(--text);
+  }
+  .profile-text p + p { margin-top: 1.2em; }
+
+  .profile-meta {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .profile-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .profile-meta-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ---- Discography ---- */
+  .disc-list { list-style: none; }
+
+  .disc-item {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 0 1.5rem;
+    align-items: start;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .disc-item:first-child { border-top: 1px solid var(--border); }
+
+  .disc-cover-wrap {
+    width: 7rem;
+    aspect-ratio: 1;
+    border: 1px solid rgba(216, 216, 222, 0.1);
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .disc-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .disc-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    padding-top: 0.05rem;
+  }
+
+  .disc-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .disc-year {
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .disc-title {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .disc-title a:hover { text-decoration: underline; }
+
+  .disc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.85rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .disc-description {
+    font-size: 0.82rem;
+    line-height: 1.75;
+    color: var(--text);
+    max-width: 42rem;
+  }
+
+  .disc-type {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 640px) {
+    .live-item {
+      grid-template-columns: 1fr auto;
+    }
+    .live-date {
+      grid-column: 1 / -1;
+      margin-bottom: -0.3rem;
+    }
+
+    .profile-grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    .disc-item {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .disc-cover-wrap {
+      width: min(9rem, 40vw);
+    }
+
+    .disc-heading {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+  }
+</style>

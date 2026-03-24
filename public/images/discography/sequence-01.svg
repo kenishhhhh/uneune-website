@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" role="img" aria-labelledby="title desc">
+  <title id="title">sequence 01 cover</title>
+  <desc id="desc">Abstract album cover with repeated bars and warm monochrome contrast.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#120f10"/>
+      <stop offset="100%" stop-color="#342924"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1200" fill="url(#bg)"/>
+  <g fill="#e7d7b5">
+    <rect x="164" y="160" width="86" height="720" opacity="0.2"/>
+    <rect x="288" y="160" width="86" height="720" opacity="0.32"/>
+    <rect x="412" y="160" width="86" height="720" opacity="0.5"/>
+    <rect x="536" y="160" width="86" height="720" opacity="0.7"/>
+    <rect x="660" y="160" width="86" height="720" opacity="0.9"/>
+    <rect x="784" y="160" width="86" height="720" opacity="0.58"/>
+    <rect x="908" y="160" width="86" height="720" opacity="0.28"/>
+  </g>
+  <path d="M120 920h960" stroke="#e7d7b5" stroke-opacity="0.35" stroke-width="2"/>
+  <text x="142" y="1010" fill="#f3ead8" font-size="76" font-family="Helvetica Neue, Arial, sans-serif" letter-spacing="8">SEQUENCE 01</text>
+  <text x="146" y="1084" fill="#f3ead8" fill-opacity="0.58" font-size="28" font-family="Helvetica Neue, Arial, sans-serif" letter-spacing="6">UNEUNE</text>
+</svg>

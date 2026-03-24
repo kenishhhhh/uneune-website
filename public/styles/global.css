@@ -1,0 +1,276 @@
+/* ================================================
+   UNEUNE — Global Styles
+   ================================================ */
+
+/* Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom Properties */
+:root {
+  --bg:           #031521;
+  --text:         #d8d8de;
+  --text-dim:     #66697c;
+  --text-muted:   #38404f;
+  --accent:       #eeeef4;
+  --border:       #0d1e2e;
+  --max-w:        900px;
+  --header-h:     64px;
+  --font:         "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --grain-opacity: 0.17; /* グレインテクスチャの重ね量（0〜1） */
+}
+
+/* Site-wide grain overlay */
+#grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  opacity: var(--grain-opacity);
+}
+
+/* Base */
+/* ── Custom cursor ───────────────────────────────────────────────────── */
+@media (hover: hover) {
+  body { cursor: none; }
+
+  #cursor-glow {
+    position: fixed;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 100%);
+    box-shadow:
+      0 0 28px 14px rgba(255, 255, 255, 0.15),
+      0 0 60px 30px rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    transition: opacity 0.3s ease;
+    will-change: left, top;
+  }
+}
+
+body {
+  /* Dark blue→indigo→purple gradient with warm burn tones */
+  background:
+    /* Warm orange burn — top-heavy, fades toward middle */
+    linear-gradient(
+      120deg,
+      rgba(185, 95, 18, 0.10)  0%,
+      rgba(185, 95, 18, 0.14) 18%,
+      rgba(185, 95, 18, 0.05) 55%,
+      rgba(185, 95, 18, 0.00) 100%
+    ),
+    /* Base color journey: slightly brighter, desaturated blues */
+    linear-gradient(
+      to bottom,
+      #0b2030  0%,   /* teal-navy, brighter + less saturated */
+      #0e2444 22%,   /* navy-blue, muted                     */
+      #131040 50%,   /* deep indigo, slightly lifted          */
+      #0f0b30 78%,   /* dark purple, lifted                   */
+      #0b2030 100%   /* back to base                         */
+    );
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ================================================
+   LAYOUT
+   ================================================ */
+
+.container {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+
+/* ================================================
+   HEADER
+   ================================================ */
+
+#site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.5rem;
+  border-bottom: 1px solid transparent;
+  transition: background 0.35s, border-color 0.35s;
+}
+
+#site-header.scrolled {
+  /* background: rgba(3, 18, 28, 0.93); */
+  /* border-bottom-color: var(--border); */
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.header-logo {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  /* fade-in with header background — revert: remove these 2 lines */
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+#site-header.scrolled .header-logo {
+  opacity: 1;
+}
+
+.logo-img {
+  height: 20px;
+  width: auto;
+  display: block;
+}
+
+nav {
+  display: flex;
+  gap: 2.5rem;
+}
+
+nav a {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transition: color 0.2s;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
+
+/* ================================================
+   SECTIONS
+   ================================================ */
+
+.section {
+  padding: 6rem 0;
+  /* border-top: 1px solid var(--border); */
+  scroll-margin-top: var(--header-h);
+}
+
+.section-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 2.5rem;
+}
+
+/* ================================================
+   FOOTER
+   ================================================ */
+
+#site-footer {
+  /* border-top: 1px solid var(--border); */
+  padding: 3rem 0;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-links {
+  display: flex;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.footer-icon {
+  display: flex;
+  align-items: center;
+  color: var(--text-dim);
+  transition: color 0.2s;
+}
+
+.footer-icon:hover {
+  color: var(--accent);
+}
+
+.footer-icon svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.footer-copy {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+/* ================================================
+   ANIMATIONS — Text Reveal
+   ================================================ */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(13px);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================================================
+   RESPONSIVE
+   ================================================ */
+
+@media (max-width: 768px) {
+  #site-header {
+    padding: 0 1.25rem;
+  }
+
+  nav { gap: 1.5rem; }
+  nav a { font-size: 0.62rem; }
+
+  .container { padding: 0 1.25rem; }
+
+  .section { padding: 4rem 0; }
+
+  #site-footer { padding: 2.5rem 0; }
+
+  .footer-inner {
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+}
