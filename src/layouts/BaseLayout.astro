@@ -26,11 +26,16 @@ const { title } = Astro.props;
       <a href="/" class="header-logo" aria-label={site.artist}>
         <Logo />
       </a>
-      <nav>
+      <nav id="site-nav">
         <a href="#live">Live</a>
         <a href="#profile">Profile</a>
         <a href="#discography">Discography</a>
       </nav>
+
+      <button id="nav-toggle" aria-label="メニューを開く" aria-expanded="false">
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
     </header>
 
     <main>
@@ -79,6 +84,28 @@ const { title } = Astro.props;
     </footer>
 
     <script>
+      // Hamburger menu
+      const navToggle = document.getElementById("nav-toggle");
+      const siteNav   = document.getElementById("site-nav");
+      navToggle?.addEventListener("click", () => {
+        const isOpen = siteNav?.classList.toggle("open");
+        navToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+      // Close on nav link click
+      siteNav?.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => {
+          siteNav.classList.remove("open");
+          navToggle?.setAttribute("aria-expanded", "false");
+        });
+      });
+      // Close on outside click
+      document.addEventListener("click", (e) => {
+        if (!siteNav?.contains(e.target as Node) && !navToggle?.contains(e.target as Node)) {
+          siteNav?.classList.remove("open");
+          navToggle?.setAttribute("aria-expanded", "false");
+        }
+      });
+
       // Custom cursor glow
       const cursorGlow = document.getElementById("cursor-glow");
       if (cursorGlow && window.matchMedia("(hover: hover)").matches) {

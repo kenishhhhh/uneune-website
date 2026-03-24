@@ -168,6 +168,40 @@ nav a:hover {
   color: var(--accent);
 }
 
+/* ── Hamburger button ───────────────────────────────────────────────── */
+#nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  z-index: 101;
+}
+
+#nav-toggle .bar {
+  display: block;
+  height: 1.5px;
+  background: var(--text-dim);
+  border-radius: 1px;
+  transition: transform 0.3s, opacity 0.3s, width 0.3s;
+}
+
+#nav-toggle .bar:first-child { width: 22px; }
+#nav-toggle .bar:last-child  { width: 14px; }
+
+/* open state → X */
+#nav-toggle[aria-expanded="true"] .bar:first-child {
+  width: 20px;
+  transform: translateY(3.25px) rotate(45deg);
+}
+#nav-toggle[aria-expanded="true"] .bar:last-child {
+  width: 20px;
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
 /* ================================================
    SECTIONS
    ================================================ */
@@ -254,8 +288,44 @@ nav a:hover {
     padding: 0 1.25rem;
   }
 
-  nav { gap: 1.5rem; }
-  nav a { font-size: 0.62rem; }
+  #nav-toggle {
+    display: flex;
+  }
+
+  #site-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    position: absolute;
+    top: var(--header-h);
+    right: 0;
+    background: rgba(8, 18, 28, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    padding: 0.5rem 0;
+    min-width: 140px;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: max-height 0.3s ease, opacity 0.25s ease;
+  }
+
+  #site-nav.open {
+    max-height: 200px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #site-nav a {
+    font-size: 0.68rem;
+    padding: 0.65rem 1.25rem;
+    width: 100%;
+    text-align: right;
+  }
 
   .container { padding: 0 1.25rem; }
 

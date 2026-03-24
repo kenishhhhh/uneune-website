@@ -42,6 +42,8 @@
   <div class="kv-scroll" aria-hidden="true">
     <span>scroll</span>
   </div>
+
+  <button id="kv-gyro-btn" aria-label="傾きエフェクトをオンにする">傾きエフェクトをオンにする</button>
 </section>
 
 <style>
@@ -165,6 +167,30 @@
     20%  { opacity: 1; }
     65%  { transform: scaleY(1); opacity: 1; }
     100% { transform: scaleY(1); opacity: 0; }
+  }
+
+  /* Gyro activation button — touch devices only */
+  #kv-gyro-btn {
+    display: none;
+  }
+  @media (hover: none) {
+    #kv-gyro-btn {
+      display: block;
+      position: absolute;
+      bottom: 8rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.5rem 1.2rem;
+      cursor: pointer;
+      border-radius: 2px;
+    }
   }
 </style>
 
@@ -534,6 +560,41 @@
     }
     window.addEventListener('mousemove', onMouseMove);
 
+    // Gyroscope tracking (touch devices)
+    let gyroBase = { beta: null as number | null, gamma: null as number | null };
+    function onDeviceOrientation(e: DeviceOrientationEvent) {
+      if (e.gamma === null || e.beta === null) return;
+      if (gyroBase.gamma === null) {
+        gyroBase.gamma = e.gamma;
+        gyroBase.beta  = e.beta;
+      }
+      const dx = (e.gamma - gyroBase.gamma!) / 30;
+      const dy = (e.beta  - gyroBase.beta!)  / 30;
+      mouse.targetX = Math.max(0, Math.min(1, 0.5 + dx));
+      mouse.targetY = Math.max(0, Math.min(1, 0.5 - dy));
+    }
+    const gyroBtn = document.getElementById('kv-gyro-btn');
+    if (gyroBtn) {
+      gyroBtn.addEventListener('click', () => {
+        if (typeof (DeviceOrientationEvent as any).requestPermission === 'function') {
+          // iOS 13+
+          (DeviceOrientationEvent as any).requestPermission()
+            .then((state: string) => {
+              if (state === 'granted') {
+                window.addEventListener('deviceorientation', onDeviceOrientation);
+              }
+            })
+            .catch(() => {});
+        } else {
+          // Android / non-iOS
+          window.addEventListener('deviceorientation', onDeviceOrientation);
+        }
+        gyroBtn.textContent = 'デバイスを傾けてください';
+        gyroBtn.style.border = 'none';
+        gyroBtn.style.pointerEvents = 'none';
+      }, { once: true });
+    }
+
     // GUI Controls
     const params = {
       rgbShift: {
@@ -711,6 +772,7 @@
       videoTexture.dispose();
       window.removeEventListener('resize', onResize);
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('deviceorientation', onDeviceOrientation);
     }, { once: true });
   }
 
